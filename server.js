@@ -5,17 +5,17 @@ const fs = require("fs");
 const crypto = require("crypto");
 const rateLimit = require("express-rate-limit");
 const OpenAI = require("openai");
-const Database = require("better-sqlite3");
+const { DatabaseSync } = require("node:sqlite");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
 const openai = process.env.OPENAI_API_KEY ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY }) : null;
 
-const dataDir = path.join(__dirname, "data");
+const dataDir = process.env.DATA_DIR || path.join(__dirname, "data");
 fs.mkdirSync(dataDir, { recursive: true });
-const db = new Database(path.join(dataDir, "moodi.sqlite"));
-db.pragma("journal_mode = WAL");
+const db = new DatabaseSync(path.join(dataDir, "moodi.sqlite"));
+db.exec("PRAGMA journal_mode = WAL;");
 db.exec(`
 CREATE TABLE IF NOT EXISTS characters (
  id TEXT PRIMARY KEY, name TEXT NOT NULL, tagline TEXT DEFAULT '', genre TEXT DEFAULT '기타',
