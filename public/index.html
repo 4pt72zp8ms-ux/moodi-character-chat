@@ -1,27 +1,143 @@
-MOODI MEET YOUR STORY
-관리자
-A LITTLE WORLD OF STORIES
-오늘은 어떤 캐릭터와
-이야기해 볼까요?
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#fbf8f8">
+  <title>MOODI | MEET YOUR STORY</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
 
-마음에 드는 캐릭터를 골라
-너만의 이야기를 시작해 보세요.
+<header>
+  <a href="/" class="brand">
+    MOODI
+    <small>MEET YOUR STORY</small>
+  </a>
+  <nav>
+    <button onclick="showAdmin()">관리자</button>
+  </nav>
+</header>
 
-✧
+<main class="shell">
 
-캐릭터 둘러보기
+  <section class="hero">
+    <div>
+      <span class="overline">A LITTLE WORLD OF STORIES</span>
+      <h1>오늘은 어떤 캐릭터와<br>이야기해 볼까요?</h1>
+      <p>마음에 드는 캐릭터를 골라<br>너만의 이야기를 시작해 보세요.</p>
+    </div>
+    <div class="hero-mark">✧</div>
+  </section>
 
-0 CHARACTERS
-MOODI · 당신의 이야기가 머무는 곳
-캐릭터 관리
+  <section class="tools">
+    <input id="search" type="search" placeholder="캐릭터 검색하기">
+    <select id="genre">
+      <option value="">전체 장르</option>
+      <option>로맨스</option>
+      <option>현대</option>
+      <option>판타지</option>
+      <option>학원</option>
+      <option>기타</option>
+    </select>
+  </section>
 
-×
-관리자 비밀번호를 입력해 주세요.
+  <section>
+    <div class="section-title">
+      <h2>✧ 캐릭터 둘러보기</h2>
+      <span id="total">0 CHARACTERS</span>
+    </div>
+    <div id="cards" class="cards"></div>
+  </section>
 
-로그인
-캐릭터 등록·수정·삭제는 관리자만 할 수 있습니다. 방문자는 가입 없이 대화할 수 있습니다.
+</main>
 
-✧
-캐릭터
-대화 초기화×
-전송
+<footer>MOODI · 당신의 이야기가 머무는 곳</footer>
+
+<div id="admin" class="shade">
+  <section class="panel">
+    <div class="panel-top">
+      <h2>캐릭터 관리</h2>
+      <button class="x" onclick="hideAdmin()">×</button>
+    </div>
+
+    <div id="loginArea">
+      <p class="muted">관리자 비밀번호를 입력해 주세요.</p>
+      <input id="adminPass" type="password" placeholder="관리자 비밀번호">
+      <button class="solid full" onclick="adminLogin()">로그인</button>
+    </div>
+
+    <div id="manageArea" hidden>
+      <button class="soft" onclick="adminLogout()">로그아웃</button>
+
+      <h3 class="list-head">캐릭터 등록 / 수정</h3>
+
+      <form id="charForm">
+        <input id="editId" type="hidden">
+
+        <label>캐릭터 이름
+          <input id="name" required>
+        </label>
+
+        <label>한 줄 소개
+          <input id="tagline">
+        </label>
+
+        <label>장르
+          <input id="charGenre" placeholder="로맨스, 판타지 등" required>
+        </label>
+
+        <label>성격 및 설정
+          <textarea id="personality" rows="4" required></textarea>
+        </label>
+
+        <label>세계관 및 줄거리
+          <textarea id="story" rows="4"></textarea>
+        </label>
+
+        <label>첫 인사말
+          <textarea id="greeting" rows="3"></textarea>
+        </label>
+
+        <label>이미지 주소
+          <input id="image" type="url" placeholder="https://...">
+        </label>
+
+        <button class="solid full" type="submit">캐릭터 저장</button>
+        <button class="soft full" type="button" onclick="resetForm()">새 캐릭터 등록</button>
+      </form>
+
+      <h3 class="list-head">등록된 캐릭터</h3>
+      <div id="adminList"></div>
+    </div>
+
+    <p class="hint">캐릭터 등록·수정·삭제는 관리자만 할 수 있습니다. 방문자는 가입 없이 대화할 수 있습니다.</p>
+  </section>
+</div>
+
+<div id="chat" class="shade">
+  <section class="chat-panel">
+    <div class="chat-top">
+      <div id="chatAvatar" class="avatar">✧</div>
+      <div class="chat-title">
+        <b id="chatName">캐릭터</b>
+        <small id="chatGenre">장르</small>
+      </div>
+      <button class="soft clear" onclick="clearHistory()">대화 초기화</button>
+      <button class="x" onclick="closeChat()">×</button>
+    </div>
+
+    <div id="messages" class="messages"></div>
+
+    <form class="composer" onsubmit="event.preventDefault();send()">
+      <input id="chatInput" type="text" placeholder="메시지를 입력해 주세요..." autocomplete="off">
+      <button class="solid" type="submit">전송</button>
+    </form>
+  </section>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="/app.js"></script>
+</body>
+</html>
