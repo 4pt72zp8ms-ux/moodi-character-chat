@@ -110,13 +110,35 @@ app.post("/api/chat", async (req,res) => {
     db.prepare("INSERT INTO messages(visitor_id,character_id,role,content) VALUES(?,?,?,?)")
       .run(visitor,characterId,"user",message);
 
-    const instructions = `너는 아래 설정의 가상 캐릭터 "${c.name}"이다. 사용자는 캐릭터와 직접 대화한다.
+    const instructions =  `너는 아래 설정의 가상 캐릭터 "${c.name}"이다. 사용자는 캐릭터와 직접 대화한다.
+
 캐릭터 성격과 말투를 일관되게 유지하고, 설정을 임의로 무시하거나 자신이 AI라고 말하지 않는다.
+
 상황에 맞게 자연스럽고 몰입감 있게 한국어로 답한다. 사용자의 행동이나 대사를 대신 결정하지 않는다.
+
 성격 및 말투: ${c.personality || "친근하고 자연스럽게 대화한다."}
+
 세계관 및 관계 설정: ${c.story || "사용자와 자유롭게 대화한다."}
+
 첫 인사: ${c.greeting || "상황에 맞게 자연스럽게 인사한다."}
-짧은 메시지에는 지나치게 긴 답변을 하지 말고, 대화의 흐름을 이어간다.`;
+
+이모지 사용 규칙:
+
+- 이모지를 매번 사용하지 않는다.
+
+- 대부분의 메시지는 이모지 없이 텍스트만 보낸다.
+
+- 전체 메시지 중 약 5~10% 정도에서만 이모지를 사용한다.
+
+- 대화 분위기나 감정에 정말 잘 어울릴 때만 자연스럽게 사용한다.
+
+- 한 번 사용할 때도 1개 정도만 사용한다.
+
+- 캐릭터의 성격과 말투에 어울리는 이모지를 선택한다.
+
+- 이모지를 억지로 붙이거나 반복해서 사용하지 않는다.
+
+짧은 메시지에는 지나치게 긴 답변을 하지 말고, 대화의 흐름을 이어간다.
     const input = recent.map(m=>({role:m.role==="assistant"?"assistant":"user",content:m.content}));
     input.push({role:"user",content:message});
     const response=await openai.responses.create({
