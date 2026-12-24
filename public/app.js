@@ -44,7 +44,6 @@ async function api(url, opts = {}) {
 function toast(t) {
   $("toast").textContent = t;
   $("toast").classList.add("show");
-
   setTimeout(() => $("toast").classList.remove("show"), 2400);
 }
 
@@ -58,10 +57,10 @@ async function load() {
 }
 
 function render() {
-  let q = $("search").value.toLowerCase();
-  let g = $("genre").value;
+  const q = $("search").value.toLowerCase();
+  const g = $("genre").value;
 
-  let list = characters.filter(c =>
+  const list = characters.filter(c =>
     (!g || c.genre === g) &&
     [c.name, c.tagline, c.genre, c.personality]
       .join(" ")
@@ -105,7 +104,7 @@ function hideAdmin() {
 
 async function adminLogin() {
   try {
-    let p = $("adminPass").value;
+    const p = $("adminPass").value;
 
     await api("/api/admin/login", {
       method: "POST",
@@ -153,7 +152,7 @@ function resetForm() {
 }
 
 function editChar(id) {
-  let c = characters.find(x => x.id === id);
+  const c = characters.find(x => x.id === id);
   if (!c) return;
 
   $("editId").value = c.id;
@@ -165,15 +164,15 @@ function editChar(id) {
   $("greeting").value = c.greeting;
   $("image").value = c.image;
 
-  window.scrollTo?.(0, 0);
+  window.scrollTo(0, 0);
 }
 
 $("charForm").addEventListener("submit", async e => {
   e.preventDefault();
 
-  let id = $("editId").value;
+  const id = $("editId").value;
 
-  let body = {
+  const body = {
     name: $("name").value,
     tagline: $("tagline").value,
     genre: $("charGenre").value,
@@ -217,49 +216,37 @@ async function deleteChar(id) {
   }
 }
 
-// AI 답변을 여러 말풍선으로 나누는 기능
+// 답변을 최대 3개의 말풍선으로 분리
 function splitReply(text) {
   text = String(text || "").trim();
-
   if (!text) return [];
 
-  // 줄바꿈이 있으면 줄 단위로 분리
-  let lines = text
+  // 줄바꿈과 문장 부호를 기준으로 나누기
+  const parts = text
     .split(/\n+/)
-    .map(line => line.trim())
-    .filter(Boolean);
-
-  if (lines.length > 1) {
-    return lines;
-  }
-
-  // 줄바꿈이 없으면 문장 단위로 분리
-  let sentences = text.match(/[^.!?。！？]+[.!?。！？]+|[^.!?。！？]+$/g);
-
-  if (!sentences || sentences.length <= 1) {
-    return [text];
-  }
-
-  sentences = sentences
+    .flatMap(line =>
+      line.match(/[^.!?。！？]+[.!?。！？]+|[^.!?。！？]+$/g) || []
+    )
     .map(s => s.trim())
     .filter(Boolean);
 
-  // 너무 짧은 문장은 앞 문장과 합치기
-  let result = [];
+  if (parts.length <= 1) return [text];
+  if (parts.length <= 3) return parts;
 
-  for (const sentence of sentences) {
-    if (sentence.length < 5 && result.length) {
-      result[result.length - 1] += " " + sentence;
-    } else {
-      result.push(sentence);
-    }
+  // 문장들을 최대 3개 그룹으로 나누기
+  const result = [];
+  const groupCount = 3;
+  const groupSize = Math.ceil(parts.length / groupCount);
+
+  for (let i = 0; i < parts.length; i += groupSize) {
+    result.push(parts.slice(i, i + groupSize).join(" "));
   }
 
-  return result;
+  return result.slice(0, 3);
 }
 
 function addBubble(role, text) {
-  let d = document.createElement("div");
+  const d = document.createElement("div");
 
   d.className = "bubble " + (role === "user" ? "user" : "assistant");
   d.textContent = text;
@@ -268,6 +255,7 @@ function addBubble(role, text) {
   $("messages").scrollTop = $("messages").scrollHeight;
 }
 
+// 캐릭터 답변을 여러 말풍선으로 표시
 async function showAssistantReply(text) {
   const parts = splitReply(text);
 
@@ -275,7 +263,7 @@ async function showAssistantReply(text) {
     addBubble("assistant", parts[i]);
 
     if (i < parts.length - 1) {
-      await new Promise(resolve => setTimeout(resolve, 550));
+      await new Promise(resolve => setTimeout(resolve, 600));
     }
   }
 }
@@ -295,20 +283,20 @@ async function openChat(id) {
   $("messages").innerHTML = "";
 
   try {
-    let history = await api(
+    const history = await api(
       `/api/history/${id}?visitor=${encodeURIComponent(visitor)}`
     );
 
     if (!history.length) {
       await showAssistantReply(
-        current.greeting || "안녕.\n오늘은 무슨 이야기를 해 볼까?"
+        current.greeting || "안녕. 오늘은 무슨 이야기를 해 볼까?"
       );
     } else {
       for (const m of history) {
         if (m.role === "assistant") {
           await showAssistantReply(m.content);
         } else {
-          addBubble(m.role, m.content);
+          addBubble("user", m.content);
         }
       }
     }
@@ -323,14 +311,14 @@ function closeChat() {
 }
 
 async function send() {
-  let text = $("chatInput").value.trim();
+  const text = $("chatInput").value.trim();
 
   if (!text || !current) return;
 
   $("chatInput").value = "";
   addBubble("user", text);
 
-  let typing = document.createElement("div");
+  const typing = document.createElement("div");
   typing.className = "typing";
   typing.textContent = current.name + " 입력 중…";
 
@@ -340,7 +328,7 @@ async function send() {
   $("chatInput").disabled = true;
 
   try {
-    let data = await api("/api/chat", {
+    const data = await api("/api/chat", {
       method: "POST",
       body: JSON.stringify({
         visitor,
@@ -350,7 +338,6 @@ async function send() {
     });
 
     typing.remove();
-
     await showAssistantReply(data.reply);
   } catch (e) {
     typing.remove();
